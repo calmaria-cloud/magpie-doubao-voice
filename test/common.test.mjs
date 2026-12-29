@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readPCM, packet, result } from '../lib/asr.mjs'
+import { readPCM, packet, result, resources } from '../lib/asr.mjs'
 import { gunzipSync } from 'node:zlib'
 test('reads strict mono 16 kHz PCM WAV', () => {
   const b = Buffer.alloc(48); b.write('RIFF'); b.writeUInt32LE(40, 4); b.write('WAVEfmt ', 8)
@@ -20,4 +20,10 @@ test('rejects stereo WAV', () => {
   b.writeUInt32LE(16000, 24); b.writeUInt16LE(4, 32); b.writeUInt16LE(16, 34)
   b.write('data', 36); b.writeUInt32LE(4, 40)
   assert.throws(() => readPCM(b, 'x.wav'))
+})
+test('exposes current and legacy ASR resources', () => {
+  assert.equal(resources['doubao-seed-asr-2.0'], 'volc.seedasr.sauc.duration')
+  assert.equal(resources['doubao-seed-asr-2.0-concurrent'], 'volc.seedasr.sauc.concurrent')
+  assert.equal(resources['doubao-seed-asr-1.0'], 'volc.bigasr.sauc.duration')
+  assert.equal(resources['doubao-seed-asr-1.0-concurrent'], 'volc.bigasr.sauc.concurrent')
 })

@@ -1,7 +1,7 @@
 {
   "name": "magpie-doubao-voice",
-  "version": "0.1.0",
-  "description": "Independent Doubao Voice for Magpie · 豆包语音合成 3.0 与一句话识别 2.0",
+  "version": "0.2.0",
+  "description": "Independent Doubao Voice for Magpie · 豆包语音 TTS 2.0/3.0、声音复刻 2.0 与 ASR 1.0/2.0",
   "type": "module",
   "main": "./opencode.mjs",
   "exports": { ".": "./opencode.mjs" },

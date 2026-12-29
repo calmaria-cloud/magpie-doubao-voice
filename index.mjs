@@ -1,6 +1,6 @@
 import { transcribe } from './lib/asr.mjs'
 import { synthesize } from './lib/tts.mjs'
-import { ASR, TTS, check, Fault, problem } from './lib/common.mjs'
+import { ASR, ASR_1, ASR_1_CONCURRENT, ASR_2_CONCURRENT, TTS, TTS_2, TTS_2_ICL, check, Fault, problem } from './lib/common.mjs'
 
 const id = 'doubao-voice'
 const baseURL = 'https://voice.cn-beijing.volces.com/v1'
@@ -49,7 +49,12 @@ export const DoubaoVoice = async () => ({
       name: '豆包语音 · Doubao Voice', api: baseURL, npm,
       models: {
         [TTS]: model(TTS, '豆包语音合成 3.0', 'text', 'audio'),
-        [ASR]: model(ASR, '豆包一句话识别 2.0', 'audio', 'text')
+        [TTS_2]: model(TTS_2, '豆包语音合成 2.0', 'text', 'audio'),
+        [TTS_2_ICL]: model(TTS_2_ICL, '豆包声音复刻 2.0', 'text', 'audio'),
+        [ASR]: model(ASR, '豆包一句话识别 2.0 · 小时版', 'audio', 'text'),
+        [ASR_2_CONCURRENT]: model(ASR_2_CONCURRENT, '豆包一句话识别 2.0 · 并发版', 'audio', 'text'),
+        [ASR_1]: model(ASR_1, '豆包一句话识别 1.0 · 小时版', 'audio', 'text'),
+        [ASR_1_CONCURRENT]: model(ASR_1_CONCURRENT, '豆包一句话识别 1.0 · 并发版', 'audio', 'text')
       }
     }
   },
