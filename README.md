@@ -64,4 +64,4 @@ MIT
 - [豆包语音合成 2.0 HTTP Chunked](https://docs.volcengine.com/docs/zh/doubao-voice/unidirectional-streaming-text-to-speech-http.md)
 - [Magpie 插件说明](https://usemagpie.ai/docs/zh/plugins)
 
-版本 0.2.1 的设计目标是使用稳定的独立豆包语音 API。火山方舟的模型、账号和计费体系与豆包语音独立服务不同，本插件不会把两者合并。
+版本 0.2.3 的设计目标是使用稳定的独立豆包语音 API。火山方舟的模型、账号和计费体系与豆包语音独立服务不同，本插件不会把两者合并。
