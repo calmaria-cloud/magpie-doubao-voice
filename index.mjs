@@ -1,5 +1,6 @@
 import { transcribe } from './lib/asr.mjs'
 import { synthesize } from './lib/tts.mjs'
+import { action, keysUrl, meteredLogin, usage } from './lib/usage.mjs'
 import { ASR, ASR_1, ASR_1_CONCURRENT, ASR_2_CONCURRENT, TTS, TTS_2, TTS_2_ICL, check, Fault, problem } from './lib/common.mjs'
 
 const id = 'doubao-voice'
@@ -16,7 +17,6 @@ function model(code, name, input, output) {
       input: flags(input), output: flags(output)
     },
     limit: { context: 0, output: 0 },
-    cost: { input: 0, output: 0, cache: { read: 0, write: 0 } },
     release_date: ''
   }
 }
@@ -60,7 +60,8 @@ export const DoubaoVoice = async () => ({
   },
   auth: {
     provider: id,
-    methods: [{ type: 'api', label: '豆包语音 API Key · Doubao Voice' }],
+    keysUrl, usage, action,
+    methods: [{ type: 'api', label: '豆包语音 API Key · Doubao Voice' }, meteredLogin],
     async loader(getAuth) {
       const auth = await getAuth()
       if (auth?.type !== 'api' || !auth.key) return {}

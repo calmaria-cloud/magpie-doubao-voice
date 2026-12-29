@@ -1,6 +1,6 @@
 {
   "name": "magpie-doubao-voice",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "description": "Independent Doubao Voice for Magpie · 豆包语音 TTS 2.0/3.0、声音复刻 2.0 与 ASR 1.0/2.0",
   "type": "module",
   "main": "./opencode.mjs",
@@ -8,6 +8,13 @@
   "files": ["index.mjs", "opencode.mjs", "lib", "README.md", "LICENSE"],
   "keywords": ["magpie-plugin", "magpie", "doubao-voice", "volcengine", "tts", "asr"],
   "repository": "github:calmaria-cloud/magpie-doubao-voice",
+  "magpie": {
+    "name": "豆包语音 · Doubao Voice",
+    "summary": {
+      "zh": "火山引擎独立豆包语音，支持合成 3.0 / 2.0、声音复刻 2.0 和识别 2.0 / 1.0。可选查询免费额度、预付资源包与当月按量账单。",
+      "en": "Independent Doubao Voice provider for TTS 3.0 / 2.0, ICL 2.0 and ASR 2.0 / 1.0. Optional project-level free allowance, prepaid packs and monthly usage bills."
+    }
+  },
   "license": "MIT",
   "scripts": { "test": "node --test test/*.test.mjs" }
 }
