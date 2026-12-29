@@ -1,0 +1,12 @@
+node_modules/
+.env*
+*.log
+*.pem
+*.key
+*.cred
+*.wav
+*.pcm
+*.opus
+*.mp3
+*.tgz
+.DS_Store

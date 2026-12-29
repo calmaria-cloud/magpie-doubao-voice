@@ -1,0 +1,35 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { synthesize } from '../lib/tts.mjs'
+import { TTS } from '../lib/common.mjs'
+
+const audio = Buffer.from([1, 2, 3, 4])
+function fakeFetch(input, init) {
+  assert.equal(init.headers['X-Api-Key'], 'key')
+  assert.match(input, /multi_female_tuanzi_v3_uranus_bigtts\/streaming$/)
+  const lines = [
+    { event: 'ready' }, { event: 'audio', audio: audio.toString('base64') },
+    { event: 'final', is_final: true, reason: 'TTS_STREAM_FINAL_REASON_CLOSED' }
+  ].map(x => JSON.stringify(x)).join('\n')
+  return Promise.resolve(new Response(lines, { status: 200 }))
+}
+test('streams Doubao TTS JSONL as audio', async () => {
+  const req = new Request('http://magpie/v1/audio/speech', {
+    method: 'POST', body: JSON.stringify({ model: TTS, input: '你好', response_format: 'pcm' }),
+    headers: { 'Content-Type': 'application/json' }
+  })
+  const r = await synthesize(req, 'key', fakeFetch)
+  assert.equal(r.status, 200)
+  assert.deepEqual(Buffer.from(await r.arrayBuffer()), audio)
+})
+test('adds a WAV header for wav output', async () => {
+    const req = new Request('http://magpie/v1/audio/speech', {
+      method: 'POST', body: JSON.stringify({ model: TTS, input: '你好', response_format: 'wav' }),
+      headers: { 'Content-Type': 'application/json' }
+    })
+    const r = await synthesize(req, 'key', fakeFetch)
+    const b = Buffer.from(await r.arrayBuffer())
+    assert.equal(r.headers.get('content-type'), 'audio/wav')
+    assert.equal(b.toString('ascii', 0, 4), 'RIFF')
+    assert.equal(b.readUInt32LE(40), 4)
+})

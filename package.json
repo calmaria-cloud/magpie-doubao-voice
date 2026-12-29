@@ -1,0 +1,13 @@
+{
+  "name": "magpie-doubao-voice",
+  "version": "0.1.0",
+  "description": "Independent Doubao Voice for Magpie · 豆包语音合成 3.0 与一句话识别 2.0",
+  "type": "module",
+  "main": "./opencode.mjs",
+  "exports": { ".": "./opencode.mjs" },
+  "files": ["index.mjs", "lib", "README.md", "LICENSE"],
+  "keywords": ["magpie-plugin", "magpie", "doubao-voice", "volcengine", "tts", "asr"],
+  "repository": "github:calmaria-cloud/magpie-doubao-voice",
+  "license": "MIT",
+  "scripts": { "test": "node --test test/*.test.mjs" }
+}

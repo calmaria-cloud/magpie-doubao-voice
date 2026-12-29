@@ -1,0 +1,65 @@
+import { transcribe } from './lib/asr.mjs'
+import { synthesize } from './lib/tts.mjs'
+import { ASR, TTS, check, Fault, problem } from './lib/common.mjs'
+
+const id = 'doubao-voice'
+const baseURL = 'https://voice.cn-beijing.volces.com/v1'
+const npm = '@ai-sdk/openai-compatible'
+
+function model(code, name, input, output) {
+  const flags = type => ({ text: type === 'text', audio: type === 'audio', image: false, video: false, pdf: false })
+  return {
+    id: code, name, providerID: id, api: { id: code, url: baseURL, npm },
+    modalities: { input: [input], output: [output] },
+    capabilities: {
+      temperature: false, reasoning: false, attachment: input === 'audio', toolcall: false,
+      input: flags(input), output: flags(output)
+    },
+    limit: { context: 0, output: 0 },
+    cost: { input: 0, output: 0, cache: { read: 0, write: 0 } },
+    release_date: ''
+  }
+}
+
+async function dispatch(getAuth, input, init) {
+  try {
+    const req = new Request(input, init)
+    const path = new URL(req.url).pathname
+    if (req.method !== 'POST' || !['/v1/audio/speech', '/v1/audio/transcriptions'].includes(path)) {
+      return problem(404, 'Only speech and transcription are available.')
+    }
+    const auth = await getAuth()
+    if (auth?.type !== 'api' || !auth.key?.trim()) return problem(401, 'Enter a Doubao Voice API key.')
+    const key = auth.key.trim()
+    check(!/[\r\n]/.test(key), 'Invalid API key format.')
+    if (req.signal.aborted) return problem(499, 'Request cancelled.')
+    if (path.endsWith('/speech')) return await synthesize(req, key)
+    return await transcribe(req, key)
+  } catch (err) {
+    if (err instanceof Fault) return problem(err.status, err.message)
+    return problem(502, 'Doubao Voice request failed.')
+  }
+}
+
+// Magpie treats every exported function from the entry module as a plugin.
+export const DoubaoVoice = async () => ({
+  async config(config) {
+    config.provider ??= {}
+    config.provider[id] ??= {
+      name: '豆包语音 · Doubao Voice', api: baseURL, npm,
+      models: {
+        [TTS]: model(TTS, '豆包语音合成 3.0', 'text', 'audio'),
+        [ASR]: model(ASR, '豆包一句话识别 2.0', 'audio', 'text')
+      }
+    }
+  },
+  auth: {
+    provider: id,
+    methods: [{ type: 'api', label: '豆包语音 API Key · Doubao Voice' }],
+    async loader(getAuth) {
+      const auth = await getAuth()
+      if (auth?.type !== 'api' || !auth.key) return {}
+      return { baseURL, apiKey: auth.key, fetch: (input, init) => dispatch(getAuth, input, init) }
+    }
+  }
+})
