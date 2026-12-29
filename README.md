@@ -2,7 +2,7 @@
 
 独立的 Doubao Voice 豆包语音供应商插件，给 Magpie 提供 OpenAI 兼容的语音合成和一句话语音识别。
 
-它使用豆包语音独立 API Key，不使用火山方舟 Coding Plan 或 Agent Plan。首个版本支持：
+它使用豆包语音独立 API Key，不使用火山方舟 Coding Plan 或 Agent Plan。当前版本支持：
 
 - doubao-seed-tts-3.0，豆包语音 3.0 音色，HTTP JSONL 流式音频
 - doubao-seed-tts-2.0，豆包语音 2.0 音色，HTTP Chunked JSONL 流式音频
@@ -64,4 +64,4 @@ MIT
 - [豆包语音合成 2.0 HTTP Chunked](https://docs.volcengine.com/docs/zh/doubao-voice/unidirectional-streaming-text-to-speech-http.md)
 - [Magpie 插件说明](https://usemagpie.ai/docs/zh/plugins)
 
-版本 0.1.0 的设计目标是使用稳定的独立豆包语音 API。火山方舟的模型、账号和计费体系与豆包语音独立服务不同，本插件不会把两者合并。
+版本 0.2.1 的设计目标是使用稳定的独立豆包语音 API。火山方舟的模型、账号和计费体系与豆包语音独立服务不同，本插件不会把两者合并。
