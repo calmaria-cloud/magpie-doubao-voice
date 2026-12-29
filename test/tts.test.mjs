@@ -23,6 +23,10 @@ function fakeLegacyFetch(input, init) {
   ].map(x => JSON.stringify(x)).join('\n')
   return Promise.resolve(new Response(lines, { status: 200 }))
 }
+function fakeLegacyFetchWithoutUsage(input, init) {
+  const lines = JSON.stringify({ code: 0, data: audio.toString('base64') })
+  return Promise.resolve(new Response(lines, { status: 200 }))
+}
 test('streams Doubao TTS JSONL as audio', async () => {
   const req = new Request('http://magpie/v1/audio/speech', {
     method: 'POST', body: JSON.stringify({ model: TTS, input: '你好', response_format: 'pcm' }),
@@ -49,5 +53,13 @@ test('streams legacy Doubao TTS 2.0 JSONL as audio', async () => {
     headers: { 'Content-Type': 'application/json' }
   })
   const r = await synthesize(req, 'key', fakeLegacyFetch)
+  assert.deepEqual(Buffer.from(await r.arrayBuffer()), audio)
+})
+test('accepts a legacy stream that ends after its final audio chunk', async () => {
+  const req = new Request('http://magpie/v1/audio/speech', {
+    method: 'POST', body: JSON.stringify({ model: TTS_2, input: '你好', response_format: 'pcm' }),
+    headers: { 'Content-Type': 'application/json' }
+  })
+  const r = await synthesize(req, 'key', fakeLegacyFetchWithoutUsage)
   assert.deepEqual(Buffer.from(await r.arrayBuffer()), audio)
 })
