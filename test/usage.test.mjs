@@ -1,10 +1,19 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { DoubaoVoice } from '../opencode.mjs'
+import { randomUUID } from 'node:crypto'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { signedRequest, readPages } from '../lib/openapi.mjs'
 import { packWindows, billWindows } from '../lib/metering.mjs'
 
 const { auth } = await DoubaoVoice()
+const originalHome = process.env.DOUBAO_VOICE_HOME
+test.before(() => { process.env.DOUBAO_VOICE_HOME = join(tmpdir(), randomUUID()) })
+test.after(() => {
+  if (originalHome === undefined) delete process.env.DOUBAO_VOICE_HOME
+  else process.env.DOUBAO_VOICE_HOME = originalHome
+})
 const inputs = {
   voiceKey: 'example-voice', project: 'demo', scope: 'packs', ak: 'example-ak', sk: 'example-sk', temporary: 'no'
 }
@@ -59,7 +68,7 @@ test('basic login makes no management requests and offers only fixed console act
   await mockFetch(() => { throw Error('unexpected') }, async calls => {
     const card = await auth.usage(basic)
     assert.equal(calls.length, 0)
-    assert.equal(card.actions.length, 3)
+    assert.equal(card.actions.length, 4)
     assert.match(card.windows[0].display, /控制台/)
     for (const { id } of card.actions) {
       const { url } = await auth.action(basic, {}, { id })

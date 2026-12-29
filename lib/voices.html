@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src https://portal.volccdn.com; base-uri 'none'; form-action 'none'">
+<title>豆包语音音色库 · Magpie</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7fa;color:#192637;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1110px,92%);margin:0 auto;padding:36px 0 75px}header,nav,.bar,footer,.identity,.row,.actions{display:flex;align-items:center;gap:14px}header,footer,.bar{justify-content:space-between}
+header{padding-bottom:16px;border-bottom:1px solid #dbe0e6}header strong{letter-spacing:.06em;font-size:15px}.identity{gap:10px}
+svg{width:32px;height:32px;color:#5141bd}h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.035em;margin:28px 0 0;line-height:1.35}
+p{margin:9px 0;color:#576779}button,input,select{font:inherit;color:inherit;border:1px solid #cfd6e1;background:white;border-radius:9px;padding:8px 14px}
+button{cursor:pointer;white-space:nowrap;font-size:14px;font-weight:540}button:disabled{opacity:.45;cursor:default}
+button:not(:disabled):hover,button[aria-pressed=true]{color:#4736ae;background:#efedff;border-color:#8376ce}
+:focus-visible{outline:3px solid #a69ef4;outline-offset:2px}nav{flex-wrap:wrap;margin:30px 0 14px;gap:10px}nav input{flex:1;min-width:190px;padding:10px 14px}
+select{padding:10px;max-width:185px}nav button{padding-block:11px}.bar{color:#536579;margin:18px 3px 8px;font-size:14px}
+#list{background:white;border:1px solid #dde1ea;border-radius:15px;overflow:hidden}
+.row{padding:15px 20px;border-bottom:1px solid #e7eaf0}.row:last-child{border:0}.badge{background:#eeecfe;color:#5041b8;font-weight:600;border-radius:8px;padding:4px 10px;font-size:14px}
+.old{background:#e2f4f1;color:#14655b}.detail{flex:1;min-width:0}.name{font-weight:650;font-size:16px}
+.lang{color:#5a6a7b;font-size:14px;margin-left:10px;display:inline-block}code{display:block;font:13px/1.7 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;color:#647186;user-select:all}
+.actions{gap:8px}.play{color:#4c39ad;border-color:transparent;background:#f1efff}#list>p{text-align:center;padding:46px 12px}
+footer{margin:18px 0;color:#536579}aside{font-size:13px;color:#687586;margin-top:24px}
+#notice{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1d2b41;color:white;padding:10px 18px;border-radius:12px;max-width:92%;width:max-content}
+#notice:empty{display:none}a{color:#4639a3;text-decoration:none}a:hover{text-decoration:underline}
+@media(max-width:670px){main{padding-top:18px}nav input{flex-basis:100%}select{flex:1;min-width:0}nav{gap:7px;margin-top:20px}nav button,select{padding:9px;font-size:14px}.row{padding:14px;flex-wrap:wrap;gap:9px;align-items:flex-start}.badge{font-size:12px}.actions{width:100%;justify-content:flex-end}.actions button{padding:5px 12px}header strong{font-size:13px}.bar{flex-wrap:wrap}header{gap:4px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="identity"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 15v6M9 9v18M15 4v28M21 11v14M27 7v22M33 16v4" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg><strong>MAGPIE · DOUBAO VOICE</strong></div><button id="switch" lang="en">English</button></header>
+<h1 id="title"></h1><p id="intro"></p>
+<nav><input type="search" id="query" autocomplete="off"><select id="version"></select><select id="lang"></select><button id="has" aria-pressed="false"></button></nav>
+<div class="bar"><span id="count" role="status"></span><button id="reset"></button></div>
+<section id="list"></section>
+<footer><button id="prev"></button><span id="page"></span><button id="next"></button></footer>
+<aside><span id="note"></span> <a href="https://github.com/calmaria-cloud/magpie-doubao-voice" rel="noopener noreferrer" target="_blank">GitHub ↗</a></aside>
+</main><div id="notice" role="status"></div>
+<script>
+'use strict'
+const voices = /*PRESETS*/[]
+const el = id => document.getElementById(id)
+const node = (tag, cls, text) => {
+  const n = document.createElement(tag)
+  n.className = cls
+  if (text) n.textContent = text
+  return n
+}
+let en = false, page = 0, preview = false, playing = null, timer
+const limit = 15
+const say = (cn, english) => en ? english : cn
+function notice(s) {
+  el('notice').textContent = s
+  clearTimeout(timer)
+  timer = setTimeout(() => el('notice').textContent = '', 2600)
+}
+function stop() {
+  if (!playing) return
+  playing.audio.pause()
+  playing.button.textContent = say('▶ 试听', '▶ Play')
+  playing = null
+}
+function play(v, button) {
+  const same = playing?.button === button
+  stop()
+  if (same) return
+  const audio = new Audio(v.sample)
+  playing = { audio, button }
+  button.textContent = say('Ⅱ 暂停', 'Ⅱ Pause')
+  audio.onended = () => { if (playing?.audio === audio) stop() }
+  audio.play().catch(() => {
+    if (playing?.audio === audio) {
+      stop()
+      notice(say('无法加载官方试听，请检查网络或音频链接', 'Official sample unavailable. Check your connection.'))
+    }
+  })
+}
+async function copy(id, code) {
+  try { await navigator.clipboard.writeText(id) }
+  catch {
+    const range = document.createRange()
+    range.selectNodeContents(code)
+    const selection = window.getSelection()
+    selection.removeAllRanges()
+    selection.addRange(range)
+    if (!document.execCommand('copy')) return notice(say('已选中 ID，请手动复制', 'ID selected. Copy it manually.'))
+  }
+  notice(say('已复制音色 ID', 'Voice ID copied'))
+}
+function render(reset = true) {
+  stop()
+  if (reset) page = 0
+  const words = el('query').value.trim().toLowerCase().split(/\s+/)
+  const version = el('version').value, language = el('lang').value
+  const rows = voices.filter(v => (!preview || v.sample) && (!version || v.version === Number(version))
+    && (!language || language === v.language)
+    && words.every(t => [v.name, v.id, v.language].join(' ').toLowerCase().includes(t)))
+  const pages = Math.max(1, Math.ceil(rows.length / limit))
+  el('count').textContent = say('找到 ' + rows.length + ' 个音色', rows.length + ' voices')
+  el('page').textContent = (page + 1) + ' / ' + pages
+  el('prev').disabled = page === 0
+  el('next').disabled = page + 1 >= pages
+  el('has').setAttribute('aria-pressed', String(preview))
+  const list = el('list')
+  list.replaceChildren()
+  if (!rows.length) list.append(node('p', '', say('试试其他关键词或清除筛选条件', 'Try another search or clear filters.')))
+  for (const v of rows.slice(page * limit, (page + 1) * limit)) {
+    const row = node('article', 'row')
+    const detail = node('div', 'detail'), code = node('code', '', v.id)
+    const title = node('span', 'name', v.name)
+    detail.append(title, node('span', 'lang', v.language), code)
+    const actions = node('div', 'actions')
+    if (v.sample) {
+      const b = node('button', 'play', say('▶ 试听', '▶ Play'))
+      b.onclick = () => play(v, b)
+      actions.append(b)
+    }
+    const b = node('button', '', say('复制 ID', 'Copy ID'))
+    b.onclick = () => copy(v.id, code)
+    actions.append(b)
+    row.append(node('span', 'badge' + (v.version === 2 ? ' old' : ''), v.version + '.0'), detail, actions)
+    list.append(row)
+  }
+}
+function labels() {
+  document.documentElement.lang = en ? 'en' : 'zh-CN'
+  el('switch').textContent = say('English', '中文')
+  el('title').textContent = say('豆包语音音色库', 'Doubao Voice library')
+  el('intro').textContent = say('搜索音色，复制 ID 填入语音合成请求的 voice 字段。', 'Find a voice and copy its ID into the voice field of your speech request.')
+  el('query').placeholder = say('搜索名称、语种、音色 ID', 'Name, language or voice ID')
+  el('query').setAttribute('aria-label', el('query').placeholder)
+  el('version').options[0].text = say('全部版本', 'All versions')
+  el('lang').options[0].text = say('全部语种', 'All languages')
+  for (const id of ['version','lang']) el(id).setAttribute('aria-label', el(id).options[0].text)
+  el('has').textContent = say('仅可试听', 'Samples only')
+  el('reset').textContent = say('清除筛选', 'Clear filters')
+  el('prev').textContent = say('上一页', 'Previous')
+  el('next').textContent = say('下一页', 'Next')
+  el('note').textContent = say('本地目录，无需密钥。点试听时加载火山官方样音。语种为原声参考，可用性以实际账号为准。',
+    'Local search, no keys. Play loads an official sample from Volcengine. Language refers to the original speaker. Availability depends on your account.')
+  render(false)
+}
+const langs = [...new Set(voices.map(v => v.language).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'zh'))
+for (const x of ['', ...langs]) el('lang').add(new Option(x,x))
+for (const x of ['', '3', '2']) el('version').add(new Option('TTS ' + x + '.0',x))
+for (const id of ['version', 'lang', 'query']) el(id).oninput = () => render()
+el('switch').onclick = () => { en = !en; labels() }
+el('has').onclick = () => { preview = !preview; render() }
+el('reset').onclick = () => {
+  for (const id of ['version', 'lang', 'query']) el(id).value = ''
+  preview = false
+  render()
+}
+function goto(delta) { page += delta; render(false); el('count').scrollIntoView({block:'start'}) }
+el('next').onclick = () => goto(1)
+el('prev').onclick = () => goto(-1)
+voices.sort((a,b) => b.version - a.version)
+labels()
+</script>
+</body>
+</html>

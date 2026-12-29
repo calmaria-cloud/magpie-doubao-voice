@@ -1,7 +1,8 @@
 import { transcribe } from './lib/asr.mjs'
 import { synthesize } from './lib/tts.mjs'
 import { action, keysUrl, meteredLogin, usage } from './lib/usage.mjs'
-import { ASR, ASR_1, ASR_1_CONCURRENT, ASR_2_CONCURRENT, TTS, TTS_2, TTS_2_ICL, check, Fault, problem } from './lib/common.mjs'
+import { monitor, settings } from './lib/activity.mjs'
+import { ASR, ASR_1, ASR_1_CONCURRENT, ASR_2_CONCURRENT, FILE_ASR, TTS, TTS_2, TTS_2_ICL, check, Fault, problem } from './lib/common.mjs'
 
 const id = 'doubao-voice'
 const baseURL = 'https://voice.cn-beijing.volces.com/v1'
@@ -22,6 +23,7 @@ function model(code, name, input, output) {
 }
 
 async function dispatch(getAuth, input, init) {
+  let tracker
   try {
     const req = new Request(input, init)
     const path = new URL(req.url).pathname
@@ -33,10 +35,13 @@ async function dispatch(getAuth, input, init) {
     const key = auth.key.trim()
     check(!/[\r\n]/.test(key), 'Invalid API key format.')
     if (req.signal.aborted) return problem(499, 'Request cancelled.')
-    if (path.endsWith('/speech')) return await synthesize(req, key)
-    return await transcribe(req, key)
+    const opts = settings()
+    tracker = monitor(auth, opts, req.signal)
+    if (path.endsWith('/speech')) return await synthesize(req, key, globalThis.fetch, tracker)
+    return await transcribe(req, key, opts, tracker)
   } catch (err) {
-    if (err instanceof Fault) return problem(err.status, err.message)
+    tracker?.finish(err instanceof Fault ? err.code : 'failed')
+    if (err instanceof Fault) return problem(err.status, err.message, err.code)
     return problem(502, 'Doubao Voice request failed.')
   }
 }
@@ -51,6 +56,7 @@ export const DoubaoVoice = async () => ({
         [TTS]: model(TTS, '豆包语音合成 3.0', 'text', 'audio'),
         [TTS_2]: model(TTS_2, '豆包语音合成 2.0', 'text', 'audio'),
         [TTS_2_ICL]: model(TTS_2_ICL, '豆包声音复刻 2.0', 'text', 'audio'),
+        [FILE_ASR]: model(FILE_ASR, '豆包录音文件识别 · 极速版', 'audio', 'text'),
         [ASR]: model(ASR, '豆包一句话识别 2.0 · 小时版', 'audio', 'text'),
         [ASR_2_CONCURRENT]: model(ASR_2_CONCURRENT, '豆包一句话识别 2.0 · 并发版', 'audio', 'text'),
         [ASR_1]: model(ASR_1, '豆包一句话识别 1.0 · 小时版', 'audio', 'text'),

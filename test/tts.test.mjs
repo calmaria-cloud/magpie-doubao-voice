@@ -19,7 +19,8 @@ function fakeLegacyFetch(input, init) {
   const body = JSON.parse(init.body)
   assert.equal(body.req_params.speaker, 'zh_female_vv_uranus_bigtts')
   const lines = [
-    { code: 0, data: audio.toString('base64') }, { code: 20000000, usage: { text_words: 2 } }
+    { code: 0, data: audio.toString('base64') }, { code: 0, data: null, sentence: { words: [] } },
+    { code: 20000000, usage: { text_words: 2 } }
   ].map(x => JSON.stringify(x)).join('\n')
   return Promise.resolve(new Response(lines, { status: 200 }))
 }
